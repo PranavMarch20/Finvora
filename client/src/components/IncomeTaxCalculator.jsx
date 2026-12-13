@@ -48,6 +48,7 @@ const NEW_REGIME_STD_DEDUCTION = {
 };
 
 const CESS_RATE = 0.04;
+const INCOME_PRESETS = [750000, 1200000, 1800000, 3000000];
 
 function formatINR(value) {
   if (value === null || value === undefined || isNaN(value)) return '—';
@@ -97,7 +98,6 @@ function computeTax({ grossIncome, regime, fy, deductions }) {
     totalDeductions = stdDed;
     taxableIncome = Math.max(0, gross - stdDed);
   } else {
-
     const stdDed = parseFloat(deductions.standardDeduction) || 50000;
     const d80C   = Math.min(parseFloat(deductions.section80C) || 0, 150000);
     const d80D   = Math.min(parseFloat(deductions.section80D) || 0, 25000);
@@ -136,7 +136,7 @@ function computeTax({ grossIncome, regime, fy, deductions }) {
 const DEFAULT_STATE = {
   regime: 'new',
   fy: 'FY 2025-26',
-  grossIncome: '',
+  grossIncome: '1500000',
   deductions: {
     standardDeduction: '50000',
     section80C: '',
@@ -160,30 +160,53 @@ export default function IncomeTaxCalculator() {
     }));
   }, []);
 
-  const handleReset = () => setState(DEFAULT_STATE);
+  const handleReset = () =>
+    setState({
+      regime: 'new',
+      fy: 'FY 2025-26',
+      grossIncome: '',
+      deductions: {
+        standardDeduction: '50000',
+        section80C: '',
+        section80D: '',
+        hraExemption: '',
+        otherDeductions: '',
+      },
+    });
 
   const result = computeTax(state);
+  const alternateRegime = state.regime === 'new' ? 'old' : 'new';
+  const alternateResult = computeTax({ ...state, regime: alternateRegime });
+
+  let takeHomePct = 100;
+  let dedPct = 0;
+  let taxPct = 0;
+  if (result && result.gross > 0) {
+    taxPct = Math.min(100, (result.totalTax / result.gross) * 100);
+    dedPct = Math.min(100 - taxPct, (Math.min(result.totalDeductions, result.gross) / result.gross) * 100);
+    takeHomePct = Math.max(0, 100 - taxPct - dedPct);
+  }
 
   return (
     <section id="income-tax-calculator" className="section section-alt">
       <div className="container">
         <div className="calc-wrapper">
-
           <div className="calc-header">
-            <div className="section-tag">TOOLS / INCOME TAX CALCULATOR</div>
-            <h2 className="section-heading" style={{ marginTop: '0.75rem' }}>
+            <span className="section-tag">FINANCIAL WORKSTATION / INCOME TAX ESTIMATOR</span>
+            <h2 className="section-heading">
               Income Tax Calculator — FY 2024–25 &amp; FY 2025–26
             </h2>
-            <p className="section-lead" style={{ marginTop: '0.75rem' }}>
-              Estimate your income tax under the Old or New Regime with a full slab-by-slab
-              breakdown, cess, deductions, and rebate u/s 87A — for both FY 2024–25 and FY 2025–26.
+            <p className="section-lead">
+              Compare Old vs New Tax Regime liabilities with exact slab breakdowns, deductions, 4% Health &amp; Education Cess, and Section 87A rebate rules.
             </p>
           </div>
 
           <div className="calc-grid">
-
             <div className="calc-input-panel">
-              <p className="calc-panel-title">Tax Details</p>
+              <div className="calc-panel-header">
+                <p className="calc-panel-title">01 / Assessment &amp; Income</p>
+                <span className="calc-cap-hint">{state.fy}</span>
+              </div>
 
               <div className="regime-tabs">
                 <button
@@ -191,20 +214,21 @@ export default function IncomeTaxCalculator() {
                   className={`regime-tab${state.regime === 'new' ? ' active' : ''}`}
                   onClick={() => setField('regime', 'new')}
                 >
-                  New Regime
+                  New Tax Regime
                 </button>
                 <button
                   type="button"
                   className={`regime-tab${state.regime === 'old' ? ' active' : ''}`}
                   onClick={() => setField('regime', 'old')}
                 >
-                  Old Regime
+                  Old Tax Regime
                 </button>
               </div>
 
               <div className="calc-field-group">
-                <label className="calc-label">Financial Year</label>
+                <label className="calc-label" htmlFor="itr-fy-select">Financial Year</label>
                 <select
+                  id="itr-fy-select"
                   className="calc-select"
                   value={state.fy}
                   onChange={e => setField('fy', e.target.value)}
@@ -215,10 +239,11 @@ export default function IncomeTaxCalculator() {
               </div>
 
               <div className="calc-field-group">
-                <label className="calc-label">Total Gross Income (₹)</label>
+                <label className="calc-label" htmlFor="itr-gross-input">Total Gross Annual Income (₹)</label>
                 <div className="calc-input-prefix">
                   <span>₹</span>
                   <input
+                    id="itr-gross-input"
                     type="number"
                     className="calc-input"
                     placeholder="0"
@@ -227,18 +252,29 @@ export default function IncomeTaxCalculator() {
                     onChange={e => setField('grossIncome', e.target.value)}
                   />
                 </div>
+                <div className="calc-presets-row">
+                  {INCOME_PRESETS.map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      className="calc-preset-chip"
+                      onClick={() => setField('grossIncome', String(preset))}
+                    >
+                      ₹{preset.toLocaleString('en-IN')}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {state.regime === 'new' && (
-                <div className="calc-info-note" style={{ marginBottom: '1rem' }}>
+                <div className="calc-info-note" style={{ marginBottom: '1.25rem' }}>
                   <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} style={{ flexShrink: 0, marginTop: 1 }}>
                     <circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" />
                   </svg>
                   <span>
                     <strong>Standard Deduction:</strong>{' '}
                     {formatINR(NEW_REGIME_STD_DEDUCTION[state.fy])} automatically applied
-                    under the New Regime for {state.fy}.
-                    No other deductions are available.
+                    under the New Regime for {state.fy}. Chapter VI-A deductions do not apply.
                   </span>
                 </div>
               )}
@@ -261,7 +297,12 @@ export default function IncomeTaxCalculator() {
                   </div>
 
                   <div className="calc-field-group">
-                    <label className="calc-label">Section 80C (max ₹1,50,000)</label>
+                    <div className="calc-label-row">
+                      <label className="calc-label">Section 80C (PPF, ELSS, LIC)</label>
+                      <span className="calc-cap-hint">
+                        {formatINR(Math.min(parseFloat(state.deductions.section80C) || 0, 150000))} / ₹1,50,000
+                      </span>
+                    </div>
                     <div className="calc-input-prefix">
                       <span>₹</span>
                       <input
@@ -277,7 +318,12 @@ export default function IncomeTaxCalculator() {
                   </div>
 
                   <div className="calc-field-group">
-                    <label className="calc-label">Section 80D — Medical Insurance (max ₹25,000)</label>
+                    <div className="calc-label-row">
+                      <label className="calc-label">Section 80D — Medical Insurance</label>
+                      <span className="calc-cap-hint">
+                        {formatINR(Math.min(parseFloat(state.deductions.section80D) || 0, 25000))} / ₹25,000
+                      </span>
+                    </div>
                     <div className="calc-input-prefix">
                       <span>₹</span>
                       <input
@@ -308,7 +354,7 @@ export default function IncomeTaxCalculator() {
                   </div>
 
                   <div className="calc-field-group">
-                    <label className="calc-label">Other Deductions (₹)</label>
+                    <label className="calc-label">Other Deductions (80CCD / Home Loan Interest) (₹)</label>
                     <div className="calc-input-prefix">
                       <span>₹</span>
                       <input
@@ -329,21 +375,40 @@ export default function IncomeTaxCalculator() {
                   <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                   <path d="M3 3v5h5" />
                 </svg>
-                Reset
+                Clear All
               </button>
             </div>
 
             <div className="calc-result-panel">
               <div className="calc-result-card">
                 <p className="calc-result-card-title">
-                  Tax Breakdown — {state.regime === 'new' ? 'New' : 'Old'} Regime · {state.fy}
+                  Tax Computation — {state.regime === 'new' ? 'New' : 'Old'} Regime · {state.fy}
                 </p>
 
                 {result ? (
                   <>
+                    <div className="calc-visual-bar" aria-hidden="true">
+                      <div className="calc-bar-seg-principal" style={{ width: `${takeHomePct}%` }} />
+                      <div className="calc-bar-seg-deduction" style={{ width: `${dedPct}%` }} />
+                      <div className="calc-bar-seg-tax" style={{ width: `${taxPct}%` }} />
+                    </div>
+                    <div className="calc-visual-legend">
+                      <span className="calc-legend-item">
+                        <span className="calc-legend-dot" style={{ background: '#8CC4A1' }} />
+                        Net Retained ({takeHomePct.toFixed(1)}%)
+                      </span>
+                      <span className="calc-legend-item">
+                        <span className="calc-legend-dot" style={{ background: 'rgba(249,247,242,0.5)' }} />
+                        Deductions ({dedPct.toFixed(1)}%)
+                      </span>
+                      <span className="calc-legend-item">
+                        <span className="calc-legend-dot" style={{ background: '#C5A253' }} />
+                        Tax + Cess ({taxPct.toFixed(1)}%)
+                      </span>
+                    </div>
 
                     <div className="result-row">
-                      <span className="result-row-label">Gross Income</span>
+                      <span className="result-row-label">Gross Annual Income</span>
                       <span className="result-row-value">{formatINR(result.gross)}</span>
                     </div>
 
@@ -351,7 +416,7 @@ export default function IncomeTaxCalculator() {
                       <span className="result-row-label">
                         {state.regime === 'new' ? 'Standard Deduction' : 'Total Deductions'}
                       </span>
-                      <span className="result-row-value" style={{ color: 'var(--text-secondary)' }}>
+                      <span className="result-row-value" style={{ color: '#A5D8B8' }}>
                         − {formatINR(result.totalDeductions)}
                       </span>
                     </div>
@@ -362,7 +427,7 @@ export default function IncomeTaxCalculator() {
                     </div>
 
                     <div className="result-slab-list">
-                      <p className="result-slab-title">Slab-wise Breakdown</p>
+                      <p className="result-slab-title">Slab-Wise Tax Calculation</p>
                       {result.slabBreakdown.map((slab, idx) => (
                         <div
                           key={idx}
@@ -384,7 +449,7 @@ export default function IncomeTaxCalculator() {
                     {result.rebateApplied && (
                       <div className="result-row">
                         <span className="result-row-label">Rebate u/s 87A</span>
-                        <span className="result-row-value" style={{ color: 'var(--color-forest-green)' }}>
+                        <span className="result-row-value" style={{ color: '#A5D8B8' }}>
                           − {formatINR(result.baseTax)}
                         </span>
                       </div>
@@ -396,21 +461,36 @@ export default function IncomeTaxCalculator() {
                     </div>
 
                     <div className="result-row total">
-                      <span className="result-row-label">Total Tax Liability</span>
+                      <span className="result-row-label">Total Estimated Tax Payable</span>
                       <span className="result-row-value">{formatINR(result.totalTax)}</span>
                     </div>
 
                     <div className="effective-rate-badge">
-                      <svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                      </svg>
-                      Effective Rate: {formatPct(result.effectiveRate)}
+                      Effective Tax Rate: {formatPct(result.effectiveRate)}
                     </div>
 
+                    {alternateResult && alternateResult.totalTax !== result.totalTax && (
+                      <div className="calc-compare-banner">
+                        {result.totalTax < alternateResult.totalTax ? (
+                          <>
+                            <strong>Optimal Regime Selected:</strong> You save{' '}
+                            <strong>{formatINR(alternateResult.totalTax - result.totalTax)}</strong> compared to the{' '}
+                            {alternateRegime === 'new' ? 'New' : 'Old'} Regime ({formatINR(alternateResult.totalTax)}).
+                          </>
+                        ) : (
+                          <>
+                            <strong>Comparison Insight:</strong> The{' '}
+                            {alternateRegime === 'new' ? 'New' : 'Old'} Regime estimates{' '}
+                            <strong>{formatINR(alternateResult.totalTax)}</strong> — saving{' '}
+                            <strong>{formatINR(result.totalTax - alternateResult.totalTax)}</strong> based on current deductions.
+                          </>
+                        )}
+                      </div>
+                    )}
+
                     {result.rebateApplied && (
-                      <p style={{ marginTop: '0.75rem', fontSize: '0.75rem', color: 'var(--text-muted)', lineHeight: 1.4 }}>
-                        ✓ Rebate u/s 87A applied — your net taxable income ({formatINR(result.taxableIncome)}) is within
-                        the rebate limit. No tax payable.
+                      <p style={{ marginTop: '0.75rem', fontSize: '0.76rem', color: '#CBE6D5', lineHeight: 1.45 }}>
+                        ✓ Rebate u/s 87A applied — net taxable income ({formatINR(result.taxableIncome)}) is within the statutory rebate threshold.
                       </p>
                     )}
                   </>
@@ -423,7 +503,7 @@ export default function IncomeTaxCalculator() {
                       <line x1="16" y1="17" x2="8" y2="17" />
                       <polyline points="10 9 9 9 8 9" />
                     </svg>
-                    <p>Enter your gross income above to compute tax liability.</p>
+                    <p>Enter your gross income above to calculate tax liability and compare regimes.</p>
                   </div>
                 )}
               </div>
@@ -435,11 +515,10 @@ export default function IncomeTaxCalculator() {
                 <span>
                   Estimates only. Final liability depends on actual documents, exemptions, and
                   professional verification. Surcharge applicable for incomes above ₹50L is not
-                  included. Consult a qualified tax consultant for precise computation.
+                  included. Consult a FINAXIS tax advisor for filing preparation.
                 </span>
               </div>
             </div>
-
           </div>
         </div>
       </div>

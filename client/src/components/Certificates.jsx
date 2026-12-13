@@ -32,9 +32,10 @@ export default function Certificates({ onOpenEnquiry }) {
       <div className="container">
 
         <div className="section-head-block">
+          <span className="section-tag">CERTIFICATES &amp; LENDER PACKS</span>
           <h2 className="section-heading">Prepare the numbers. Coordinate the right professional.</h2>
           <p className="section-lead">
-            When banks, tenders, authorities, or auditors request substantiated financial packs, FINOVARA compiles the underlying working papers and seamlessly coordinates with authorized independent professionals for statutory attestations.
+            When banks, tenders, authorities, or auditors request substantiated financial packs, FINAXIS compiles the underlying working papers and seamlessly coordinates with authorized independent professionals for statutory attestations.
           </p>
         </div>
 
@@ -46,7 +47,7 @@ export default function Certificates({ onOpenEnquiry }) {
                 <FileSpreadsheet size={24} />
               </div>
               <div>
-                <span className="cert-col-badge">FINOVARA IN-HOUSE PREPARATION</span>
+                <span className="cert-col-badge">FINAXIS IN-HOUSE PREPARATION</span>
                 <h3 className="cert-col-title">Financial Documentation</h3>
               </div>
             </div>

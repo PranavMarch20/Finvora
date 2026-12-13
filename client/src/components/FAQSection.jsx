@@ -19,8 +19,8 @@ export default function FAQSection({ onOpenEnquiry }) {
       answer: 'Our Maker-Checker control ensures that no voucher, tax calculation, GST return, or financial summary is uploaded or released without two independent levels of scrutiny. A designated accounts preparer compiles and reconciles the working data, which is subsequently reviewed by a senior finance lead before presentation to the client for final statutory sign-off.'
     },
     {
-      question: 'How does FINOVARA handle CA certificates, statutory audits, and legal notices?',
-      answer: 'As stated in our Professional Scope Note, reserved professional functions (such as CA attestations, tax audits, statutory ROC audits, and formal legal representations) are executed exclusively in coordination with qualified and registered independent professional partners. FINOVARA prepares the underlying financial schedules, turnover statements, and audit dossiers, ensuring seamless coordination without administrative friction.'
+      question: 'How does FINAXIS handle CA certificates, statutory audits, and legal notices?',
+      answer: 'As stated in our Professional Scope Note, reserved professional functions (such as CA attestations, tax audits, statutory ROC audits, and formal legal representations) are executed exclusively in coordination with qualified and registered independent professional partners. FINAXIS prepares the underlying financial schedules, turnover statements, and audit dossiers, ensuring seamless coordination without administrative friction.'
     },
     {
       question: 'What documents are required to begin our monthly onboarding?',
@@ -41,7 +41,8 @@ export default function FAQSection({ onOpenEnquiry }) {
       <div className="container container-narrow">
 
         <div className="section-head-block text-center">
-          <h2 className="section-heading">Everything you need to know about working with FINOVARA.</h2>
+          <span className="section-tag">FREQUENTLY ASKED QUESTIONS</span>
+          <h2 className="section-heading">Everything you need to know about working with FINAXIS.</h2>
           <p className="section-lead mx-auto">
             Clear answers regarding our service delivery, pricing scope, maker-checker governance, and professional partner coordination.
           </p>

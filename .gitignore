@@ -8,3 +8,13 @@ yarn-debug.log*
 yarn-error.log*
 *.sqlite
 server/data/*.sqlite
+server/private_uploads/
+server/data/admins.json
+server/data/admin_sessions.json
+server/data/audit_logs.json
+server/data/documents.json
+server/data/customers.json
+server/data/tasks.json
+server/data/notifications.json
+server/data/business_settings.json
+server/data/service_catalog.json

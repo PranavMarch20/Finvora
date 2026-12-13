@@ -281,7 +281,7 @@ export default function AdminEnquiriesModal({ isOpen, onClose }) {
         <div className="modal-footer">
           <div className="footer-left-info">
             <CheckCircle2 size={16} />
-            <span>FINOVARA Coordinated Service Desk • Secure MERN Storage</span>
+            <span>FINAXIS Coordinated Service Desk • Secure MERN Storage</span>
           </div>
           <button type="button" onClick={handleClose} className="btn btn-forest btn-sm">
             Close Drawer

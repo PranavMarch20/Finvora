@@ -76,9 +76,10 @@ export default function TargetCustomers({ onSelectCustomerType }) {
       <div className="container">
 
         <div className="section-head-block text-center">
+          <span className="section-tag">WHO WE SERVE</span>
           <h2 className="section-heading">Built for every stage of business.</h2>
           <p className="section-lead mx-auto">
-            From independent professionals filing returns to medium-sized manufacturers managing complex working capital cycles, FINOVARA tailors its service structure to match your operational reality.
+            From independent professionals filing returns to medium-sized manufacturers managing complex working capital cycles, FINAXIS tailors its service structure to match your operational reality.
           </p>
         </div>
 

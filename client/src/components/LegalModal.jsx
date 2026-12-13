@@ -16,7 +16,7 @@ export default function LegalModal({ isOpen, mode = 'privacy', onClose }) {
         <div className="legal-text-content">
           <h4>1. Introduction & Scope</h4>
           <p>
-            FINOVARA – Finance & Business Advisory ("FINOVARA", "we", "us", or "our") respects the privacy and confidentiality of our clients, prospective clients, and website visitors. This policy governs how we collect, process, maintain, and protect confidential financial information, business records, and personal identifying information under the Digital Personal Data Protection (DPDP) Act, 2023, and applicable Indian regulatory standards.
+            FINAXIS – Finance & Business Advisory ("FINAXIS", "we", "us", or "our") respects the privacy and confidentiality of our clients, prospective clients, and website visitors. This policy governs how we collect, process, maintain, and protect confidential financial information, business records, and personal identifying information under the Digital Personal Data Protection (DPDP) Act, 2023, and applicable Indian regulatory standards.
           </p>
 
           <h4>2. Information We Collect</h4>
@@ -59,12 +59,12 @@ export default function LegalModal({ isOpen, mode = 'privacy', onClose }) {
         <div className="legal-text-content">
           <h4>1. Engagement Principles</h4>
           <p>
-            All professional relationships initiated through FINOVARA are governed by our cardinal operating control: <strong>Scope Before Work</strong>. No engagement commences without a written proposal detailing inclusions, exclusions, client responsibilities, deadlines, and agreed billing terms.
+            All professional relationships initiated through FINAXIS are governed by our cardinal operating control: <strong>Scope Before Work</strong>. No engagement commences without a written proposal detailing inclusions, exclusions, client responsibilities, deadlines, and agreed billing terms.
           </p>
 
           <h4>2. Client Responsibilities & Document Deadlines</h4>
           <p>
-            Timely compliance requires proactive collaboration. Clients are responsible for providing authentic, complete, and un-tampered books, bank feeds, invoices, and expense vouchers on or before the mutually agreed monthly cut-off dates. FINOVARA cannot be held liable for statutory interest, late fees, or mismatch notices resulting from delayed, incomplete, or inaccurate records submitted after the agreed cut-off.
+            Timely compliance requires proactive collaboration. Clients are responsible for providing authentic, complete, and un-tampered books, bank feeds, invoices, and expense vouchers on or before the mutually agreed monthly cut-off dates. FINAXIS cannot be held liable for statutory interest, late fees, or mismatch notices resulting from delayed, incomplete, or inaccurate records submitted after the agreed cut-off.
           </p>
 
           <h4>3. Maker-Checker Review & Client Sign-Off</h4>
@@ -79,7 +79,7 @@ export default function LegalModal({ isOpen, mode = 'privacy', onClose }) {
 
           <h4>5. Intellectual Property & Work Papers</h4>
           <p>
-            All custom spreadsheets, financial dashboards, and MIS frameworks developed by FINOVARA remain our proprietary methodology, licensed to the client for their internal management operations.
+            All custom spreadsheets, financial dashboards, and MIS frameworks developed by FINAXIS remain our proprietary methodology, licensed to the client for their internal management operations.
           </p>
         </div>
       )
@@ -97,9 +97,9 @@ export default function LegalModal({ isOpen, mode = 'privacy', onClose }) {
             </p>
           </div>
 
-          <h4>1. Advisory Nature of FINOVARA Services</h4>
+          <h4>1. Advisory Nature of FINAXIS Services</h4>
           <p>
-            FINOVARA is a finance and business advisory practice specializing in accounting, bookkeeping, management reporting (MIS), tax compilation support, and financial documentation. We are not a Chartered Accountancy firm, Company Secretary practice, or Law firm under statutory bar. Where clients require reserved professional services—including but not limited to statutory audits under the Companies Act, tax audits under Section 44AB of the Income-tax Act, CA net worth certificates, or ROC certifications—FINOVARA acts as a facilitating coordinator that prepares the financial working schedules and interfaces with licensed independent practitioners.
+            FINAXIS is a finance and business advisory practice specializing in accounting, bookkeeping, management reporting (MIS), tax compilation support, and financial documentation. We are not a Chartered Accountancy firm, Company Secretary practice, or Law firm under statutory bar. Where clients require reserved professional services—including but not limited to statutory audits under the Companies Act, tax audits under Section 44AB of the Income-tax Act, CA net worth certificates, or ROC certifications—FINAXIS acts as a facilitating coordinator that prepares the financial working schedules and interfaces with licensed independent practitioners.
           </p>
 
           <h4>2. Indicative Starting Prices Notice</h4>
@@ -109,7 +109,7 @@ export default function LegalModal({ isOpen, mode = 'privacy', onClose }) {
 
           <h4>3. No Guarantee of Third-Party Approval</h4>
           <p>
-            While FINOVARA prepares financial packs and CMA projections with rigorous diligence, the sanction of bank loans, credit limits, vendor tenders, or regulatory approvals remains at the sole discretion of the respective lending institutions, tendering authorities, or government bodies.
+            While FINAXIS prepares financial packs and CMA projections with rigorous diligence, the sanction of bank loans, credit limits, vendor tenders, or regulatory approvals remains at the sole discretion of the respective lending institutions, tendering authorities, or government bodies.
           </p>
 
         </div>
@@ -157,7 +157,7 @@ export default function LegalModal({ isOpen, mode = 'privacy', onClose }) {
         </div>
 
         <div className="modal-footer">
-          <span className="legal-badge-pill">FINOVARA Legal & Compliance Governance</span>
+          <span className="legal-badge-pill">FINAXIS Legal & Compliance Governance</span>
           <button type="button" onClick={onClose} className="btn btn-forest btn-sm">
             I Understand &amp; Close
           </button>

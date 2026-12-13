@@ -4,15 +4,57 @@ import {
   Receipt,
   Building,
   TrendingUp,
+  Layers,
   ArrowRight,
-  Search
+  Search,
+  Calculator,
+  Shield,
+  FileKey,
+  FileCheck2
 } from 'lucide-react';
 
-export default function Services({ onSelectService }) {
+const ICON_BY_CATEGORY = {
+  accounting: BookOpen,
+  'tax-gst': Receipt,
+  'compliance-setup': Building,
+  'profitability-planning': TrendingUp
+};
+
+const CATEGORY_VISUAL_META = {
+  accounting: {
+    themeClass: 'cat-theme-accounting',
+    badge: 'CORE FINANCIAL LEDGERS',
+    quickLinks: []
+  },
+  'tax-gst': {
+    themeClass: 'cat-theme-tax',
+    badge: 'INDIRECT & DIRECT TAXATION',
+    quickLinks: [
+      { label: 'GST Calculator', href: '#gst-calculator', icon: Calculator },
+      { label: 'Income Tax Calculator', href: '#income-tax-calculator', icon: Calculator }
+    ]
+  },
+  'compliance-setup': {
+    themeClass: 'cat-theme-compliance',
+    badge: 'ENTITY, LABOUR & DIGITAL IDENTITY',
+    quickLinks: [
+      { label: 'EPFO & ESIC Desk', href: '#epfo-esic', icon: Shield },
+      { label: 'DSC Token Hub', href: '#dsc-token', icon: FileKey },
+      { label: 'Certificates & Packs', href: '#certificates', icon: FileCheck2 }
+    ]
+  },
+  'profitability-planning': {
+    themeClass: 'cat-theme-advisory',
+    badge: 'EXECUTIVE MIS & CFO INTELLIGENCE',
+    quickLinks: []
+  }
+};
+
+export default function Services({ onSelectService, categoriesData = null }) {
   const [activeFilter, setActiveFilter] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
 
-  const serviceCategories = [
+  const defaultServiceCategories = [
     {
       id: 'accounting',
       number: '01',
@@ -147,17 +189,30 @@ export default function Services({ onSelectService }) {
     }
   ];
 
+  const serviceCategories =
+    Array.isArray(categoriesData) && categoriesData.length > 0
+      ? categoriesData.map((cat) => ({
+          id: cat.id || cat.categoryId,
+          number: cat.number || '01',
+          title: cat.title,
+          tagline: cat.tagline,
+          icon: ICON_BY_CATEGORY[cat.id || cat.categoryId] || Layers,
+          services: cat.services || []
+        }))
+      : defaultServiceCategories;
+
   const filteredCategories = serviceCategories
-    .filter(cat => activeFilter === 'all' || cat.id === activeFilter)
-    .map(cat => ({
+    .filter((cat) => activeFilter === 'all' || cat.id === activeFilter)
+    .map((cat) => ({
       ...cat,
-      services: cat.services.filter(s =>
-        searchTerm.trim() === '' ||
-        s.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        s.description.toLowerCase().includes(searchTerm.toLowerCase())
+      services: cat.services.filter(
+        (s) =>
+          searchTerm.trim() === '' ||
+          s.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          s.description.toLowerCase().includes(searchTerm.toLowerCase())
       )
     }))
-    .filter(cat => cat.services.length > 0);
+    .filter((cat) => cat.services.length > 0);
 
   const handleServiceKeyDown = (event, category, serviceName) => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -167,35 +222,30 @@ export default function Services({ onSelectService }) {
   };
 
   return (
-    <section id="services" className="section services-section">
+    <section id="services" className="section section-white services-section">
       <div className="container">
-
         <div className="services-header-row">
           <div>
+            <span className="section-tag">01 / ADVISORY PRACTICE AREAS</span>
             <h2 className="section-heading">Complete support across your business journey.</h2>
             <p className="section-lead">
-              Services are grouped by customer need so visitors can quickly find the right support.
-              Each service item links directly to our enquiry desk with tailored onboarding.
+              Every service line opens a dedicated, discipline-specific intake form structured for rapid onboarding under FINAXIS's Coordinated Service Desk.
             </p>
           </div>
 
           <div className="service-search-box">
-            <Search size={18} className="search-icon" />
+            <Search size={17} className="search-icon" />
             <label className="visually-hidden" htmlFor="service-search">Search services</label>
             <input
               type="text"
               id="service-search"
-              placeholder="Search a service (e.g. GST, MIS, Payroll)..."
+              placeholder="Search services (GST, MIS, EPFO, DSC, ITR)..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="service-search-input"
             />
             {searchTerm && (
-              <button
-                type="button"
-                onClick={() => setSearchTerm('')}
-                className="clear-search-btn"
-              >
+              <button type="button" onClick={() => setSearchTerm('')} className="clear-search-btn">
                 Clear
               </button>
             )}
@@ -209,7 +259,7 @@ export default function Services({ onSelectService }) {
             onClick={() => setActiveFilter('all')}
             aria-pressed={activeFilter === 'all'}
           >
-            All Categories ({serviceCategories.reduce((acc, c) => acc + c.services.length, 0)})
+            All Disciplines ({serviceCategories.reduce((acc, c) => acc + c.services.length, 0)})
           </button>
           {serviceCategories.map((cat) => (
             <button
@@ -227,26 +277,58 @@ export default function Services({ onSelectService }) {
         <div className="services-categories-container">
           {filteredCategories.map((cat) => {
             const Icon = cat.icon;
-            return (
-              <div key={cat.id} className="category-block">
+            const visual = CATEGORY_VISUAL_META[cat.id] || {
+              themeClass: 'cat-theme-default',
+              badge: 'SPECIALISED PRACTICE',
+              quickLinks: []
+            };
 
+            return (
+              <div key={cat.id} className={`category-block ${visual.themeClass}`}>
                 <div className="category-block-header">
                   <div className="category-meta-left">
                     <div className="category-icon-box">
                       <Icon size={22} />
                     </div>
                     <div>
-                      <div className="category-num-tag">{cat.number} CATEGORY</div>
+                      <div className="category-num-tag">{cat.number} • {visual.badge}</div>
                       <h3 className="category-title">{cat.title}</h3>
+                      <p className="category-tagline">{cat.tagline}</p>
                     </div>
                   </div>
-                  <p className="category-tagline">{cat.tagline}</p>
+
+                  <div className="category-header-right">
+                    {cat.id === 'profitability-planning' && (
+                      <div className="advisory-sparkline-pill" aria-hidden="true">
+                        <svg width="76" height="24" viewBox="0 0 76 24" fill="none">
+                          <path
+                            d="M2 20L16 15L28 17L44 9L58 11L74 3"
+                            stroke="#C5A253"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                          <circle cx="74" cy="3" r="2.5" fill="#8CC4A1" />
+                        </svg>
+                        <span>MIS &amp; KPI Track</span>
+                      </div>
+                    )}
+                    {visual.quickLinks.map((ql) => {
+                      const QIcon = ql.icon;
+                      return (
+                        <a key={ql.href} href={ql.href} className="cat-quick-link">
+                          <QIcon size={13} />
+                          <span>{ql.label}</span>
+                        </a>
+                      );
+                    })}
+                  </div>
                 </div>
 
-                <div className="services-items-grid">
+                <div className={`services-items-grid ${cat.id === 'accounting' ? 'grid-2-col' : ''}`}>
                   {cat.services.map((item, idx) => (
                     <div
-                      key={idx}
+                      key={item.serviceId || idx}
                       className="service-interactive-card"
                       onClick={() => onSelectService(cat.id, item.name)}
                       onKeyDown={(event) => handleServiceKeyDown(event, cat.id, item.name)}
@@ -255,19 +337,20 @@ export default function Services({ onSelectService }) {
                       aria-label={`Enquire for ${item.name}`}
                     >
                       <div className="service-card-top">
-                        <span className="service-bullet-mark">■</span>
+                        <span className="service-index-badge tabular-nums">
+                          {cat.number}.{String(idx + 1).padStart(2, '0')}
+                        </span>
                         <h4 className="service-item-name">{item.name}</h4>
                       </div>
                       <p className="service-item-desc">{item.description}</p>
 
                       <div className="service-card-action">
-                        <span className="action-text">Enquire for this service</span>
+                        <span className="action-text">Open Dedicated Form</span>
                         <ArrowRight size={14} className="action-arrow" />
                       </div>
                     </div>
                   ))}
                 </div>
-
               </div>
             );
           })}
@@ -275,18 +358,17 @@ export default function Services({ onSelectService }) {
 
         <div className="services-footer-assurance">
           <div className="assurance-text">
-            <strong>Need a combined scope?</strong> We structure custom recurring scopes incorporating bookkeeping, tax filings, and monthly MIS under one coordinated desk.
+            <strong>Need an integrated multi-discipline mandate?</strong> We structure unified monthly retainers combining bookkeeping, GST/TDS filings, payroll compliance, and executive MIS under one desk.
           </div>
           <button
             type="button"
             onClick={() => onSelectService('custom', 'Custom Multi-Service Advisory Scope')}
-            className="btn btn-forest btn-sm"
+            className="btn btn-gold btn-sm"
           >
             <span>Request Custom Scope Review</span>
-            <ArrowRight size={16} />
+            <ArrowRight size={15} />
           </button>
         </div>
-
       </div>
     </section>
   );

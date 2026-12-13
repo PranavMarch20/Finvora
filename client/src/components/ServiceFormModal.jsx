@@ -311,7 +311,7 @@ function getServiceFields(serviceName) {
   ];
 }
 
-export default function ServiceFormModal({ isOpen, onClose, serviceName, onSuccess }) {
+export default function ServiceFormModal({ isOpen, onClose, serviceName, onSuccess, catalogCategories = null }) {
   const BUSINESS_TYPES = [
     'Individuals & Freelancers',
     'Proprietors & Partnerships',
@@ -336,7 +336,30 @@ export default function ServiceFormModal({ isOpen, onClose, serviceName, onSucce
   const overlayRef = useRef(null);
   const firstInputRef = useRef(null);
 
-  const serviceFields = getServiceFields(serviceName);
+  const adminMatchedService = Array.isArray(catalogCategories)
+    ? catalogCategories
+        .flatMap((c) => c.services || [])
+        .find((s) => s.name?.toLowerCase() === (serviceName || '').toLowerCase())
+    : null;
+
+  const customFields = adminMatchedService?.formFields;
+  const serviceFields =
+    Array.isArray(customFields) && customFields.length > 0
+      ? [
+          ...customFields,
+          ...(customFields.some((f) => f.id === 'requirementDetails')
+            ? []
+            : [
+                {
+                  id: 'requirementDetails',
+                  label: 'Requirement Details',
+                  type: 'textarea',
+                  required: true,
+                  placeholder: `Describe your requirement for ${serviceName || 'this service'}…`
+                }
+              ])
+        ]
+      : getServiceFields(serviceName);
 
   useEffect(() => {
     if (isOpen) {
@@ -491,8 +514,6 @@ export default function ServiceFormModal({ isOpen, onClose, serviceName, onSucce
       </label>
     );
 
-    if (field.helpText)
-
     switch (field.type) {
       case 'select':
         return (
@@ -639,7 +660,8 @@ export default function ServiceFormModal({ isOpen, onClose, serviceName, onSucce
         .sfm-overlay {
           position: fixed;
           inset: 0;
-          background: rgba(0, 0, 0, 0.60);
+          background: rgba(9, 30, 22, 0.68);
+          backdrop-filter: blur(6px);
           z-index: 1000;
           display: flex;
           align-items: center;
@@ -648,88 +670,95 @@ export default function ServiceFormModal({ isOpen, onClose, serviceName, onSucce
           animation: sfm-fade-in 0.18s ease;
         }
         .sfm-card {
-          background: #F5F8F3;
-          border-radius: 12px;
+          background: #FFFFFF;
+          border: 1px solid rgba(197, 162, 83, 0.28);
+          border-radius: 14px;
           width: 100%;
-          max-width: 640px;
-          max-height: 90vh;
+          max-width: 680px;
+          max-height: 92vh;
           overflow-y: auto;
-          padding: 32px;
+          padding: 0;
           position: relative;
           animation: sfm-slide-up 0.22s ease;
-          box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+          box-shadow: 0 28px 64px rgba(9, 30, 22, 0.32);
           scrollbar-width: thin;
-          scrollbar-color: #B8E04A transparent;
+          scrollbar-color: #C5A253 transparent;
         }
         .sfm-card::-webkit-scrollbar { width: 5px; }
-        .sfm-card::-webkit-scrollbar-thumb { background: #B8E04A; border-radius: 4px; }
+        .sfm-card::-webkit-scrollbar-thumb { background: #C5A253; border-radius: 4px; }
         .sfm-header {
           display: flex;
           align-items: flex-start;
           justify-content: space-between;
           gap: 12px;
-          margin-bottom: 20px;
-          padding-bottom: 16px;
-          border-bottom: 2px solid #B8E04A;
+          padding: 22px 28px;
+          background: linear-gradient(135deg, #091E16 0%, #0F3325 100%);
+          border-bottom: 2px solid #C5A253;
         }
-        .sfm-header-text {}
+        .sfm-body-inner {
+          padding: 24px 28px 28px;
+          background: #F9F7F2;
+        }
         .sfm-service-label {
+          font-family: var(--font-mono, monospace);
           font-size: 11px;
           font-weight: 700;
-          letter-spacing: 0.08em;
+          letter-spacing: 0.12em;
           text-transform: uppercase;
-          color: var(--color-forest-green, #123D2B);
-          background: var(--color-forest-tint, rgba(18,61,43,0.06));
+          color: #DFC484;
+          background: rgba(197, 162, 83, 0.14);
+          border: 1px solid rgba(197, 162, 83, 0.35);
           display: inline-block;
           padding: 3px 10px;
-          border-radius: 4px;
-          margin-bottom: 6px;
+          border-radius: 999px;
+          margin-bottom: 8px;
         }
         .sfm-service-name {
-          font-size: 17px;
-          font-weight: 600;
-          color: var(--text-primary, #111614);
+          font-family: var(--font-display, Georgia, serif);
+          font-size: 22px;
+          font-weight: 500;
+          color: #F9F7F2;
           margin: 0;
-          line-height: 1.3;
+          line-height: 1.25;
         }
         .sfm-close-btn {
           flex-shrink: 0;
           width: 34px;
           height: 34px;
           border-radius: 6px;
-          border: 1px solid var(--border-light, #e5e8e6);
-          background: #fff;
+          border: 1px solid rgba(249, 247, 242, 0.2);
+          background: rgba(255, 255, 255, 0.08);
           display: flex;
           align-items: center;
           justify-content: center;
           cursor: pointer;
-          color: var(--text-muted, #68726c);
-          transition: background 0.15s, border-color 0.15s, color 0.15s;
+          color: #F9F7F2;
+          transition: background 0.15s, border-color 0.15s;
           margin-top: 2px;
         }
         .sfm-close-btn:hover {
-          background: var(--bg-subtle, #f8f9f8);
-          border-color: var(--border-strong, #cbd1cd);
-          color: var(--text-primary, #111614);
+          background: rgba(197, 162, 83, 0.25);
+          border-color: #C5A253;
         }
         .sfm-form-title {
-          font-size: 14px;
+          font-size: 13.5px;
           font-weight: 500;
-          color: var(--text-primary, #111614);
-          margin: 0 0 20px;
-          padding: 10px 14px;
-          background: var(--bg-subtle, #f8f9f8);
-          border: 1px solid var(--border-light, #e5e8e6);
-          border-left: 3px solid var(--color-forest-green, #123D2B);
-          border-radius: 6px;
+          color: #141A17;
+          margin: 0 0 18px;
+          padding: 11px 14px;
+          background: #FFFFFF;
+          border: 1px solid rgba(15, 51, 37, 0.11);
+          border-left: 3px solid #C5A253;
+          border-radius: 8px;
         }
         .sfm-section-divider {
+          font-family: var(--font-mono, monospace);
           font-size: 11px;
           font-weight: 700;
-          letter-spacing: 0.08em;
+          letter-spacing: 0.1em;
           text-transform: uppercase;
-          color: #6b7280;
-          margin: 24px 0 14px;
+          color: #0F3325;
+          margin: 22px 0 14px;
           display: flex;
           align-items: center;
           gap: 10px;
@@ -738,7 +767,7 @@ export default function ServiceFormModal({ isOpen, onClose, serviceName, onSucce
           content: '';
           flex: 1;
           height: 1px;
-          background: #e5e7eb;
+          background: rgba(15, 51, 37, 0.14);
         }
         .sfm-row-2 {
           display: grid;
@@ -746,7 +775,8 @@ export default function ServiceFormModal({ isOpen, onClose, serviceName, onSucce
           gap: 16px;
         }
         @media (max-width: 520px) {
-          .sfm-card { padding: 20px 16px; }
+          .sfm-header { padding: 18px 18px; }
+          .sfm-body-inner { padding: 18px; }
           .sfm-row-2 { grid-template-columns: 1fr; }
         }
         .sfm-success {
@@ -819,7 +849,7 @@ export default function ServiceFormModal({ isOpen, onClose, serviceName, onSucce
 
           <div className="sfm-header">
             <div className="sfm-header-text">
-              <div className="sfm-service-label">Service Enquiry</div>
+              <div className="sfm-service-label">FINAXIS Dedicated Service Intake</div>
               <h2 className="sfm-service-name" id="sfm-dialog-title">
                 {serviceName || 'Professional Enquiry'}
               </h2>
@@ -834,6 +864,7 @@ export default function ServiceFormModal({ isOpen, onClose, serviceName, onSucce
             </button>
           </div>
 
+          <div className="sfm-body-inner">
           {submittedRef ? (
 
             <div className="sfm-success">
@@ -845,10 +876,10 @@ export default function ServiceFormModal({ isOpen, onClose, serviceName, onSucce
               </div>
               <p>
                 Your professional enquiry for <strong>{serviceName}</strong> has been registered
-                with FINOVARA's Coordinated Service Desk. Our advisory team will reach out shortly.
+                with FINAXIS&apos;s Coordinated Service Desk. Our advisory team will reach out shortly.
               </p>
               <div className="sfm-success-actions">
-                <button type="button" className="btn btn-lime" onClick={handleSubmitAnother}>
+                <button type="button" className="btn btn-gold" onClick={handleSubmitAnother}>
                   Submit Another
                 </button>
                 <button type="button" className="btn btn-forest" onClick={handleClose}>
@@ -859,7 +890,7 @@ export default function ServiceFormModal({ isOpen, onClose, serviceName, onSucce
           ) : (
             <form onSubmit={handleSubmit} noValidate>
               <p className="sfm-form-title">
-                Professional Enquiry — {serviceName}
+                Tailored Intake Form — <strong>{serviceName}</strong>
               </p>
 
               {errorMsg && (
@@ -873,10 +904,10 @@ export default function ServiceFormModal({ isOpen, onClose, serviceName, onSucce
                 </div>
               )}
 
-              <div className="sfm-section-divider">Your Details</div>
+              <div className="sfm-section-divider">01 / Client &amp; Entity Profile</div>
 
               <div className="sfm-row-2">
-                <div className="form-field-group" style={{ marginBottom: 18 }}>
+                <div className="form-field-group" style={{ marginBottom: 16 }}>
                   <label htmlFor="sfm_fullName" className="field-label" style={{ display: 'block', marginBottom: 6 }}>
                     Full Name <span className="req-star" style={{ color: '#e53e3e' }}>*</span>
                   </label>
@@ -892,7 +923,7 @@ export default function ServiceFormModal({ isOpen, onClose, serviceName, onSucce
                   />
                 </div>
 
-                <div className="form-field-group" style={{ marginBottom: 18 }}>
+                <div className="form-field-group" style={{ marginBottom: 16 }}>
                   <label htmlFor="sfm_phone" className="field-label" style={{ display: 'block', marginBottom: 6 }}>
                     Phone Number <span className="req-star" style={{ color: '#e53e3e' }}>*</span>
                   </label>
@@ -908,42 +939,44 @@ export default function ServiceFormModal({ isOpen, onClose, serviceName, onSucce
                 </div>
               </div>
 
-              <div className="form-field-group" style={{ marginBottom: 18 }}>
-                <label htmlFor="sfm_email" className="field-label" style={{ display: 'block', marginBottom: 6 }}>
-                  Email Address <span className="req-star" style={{ color: '#e53e3e' }}>*</span>
-                </label>
-                <input
-                  id="sfm_email"
-                  type="email"
-                  className="form-input"
-                  placeholder="e.g. rajan@company.com"
-                  value={email}
-                  onChange={e => { setEmail(e.target.value); if (errorMsg) setErrorMsg(''); }}
-                  required
-                />
-              </div>
+              <div className="sfm-row-2">
+                <div className="form-field-group" style={{ marginBottom: 16 }}>
+                  <label htmlFor="sfm_email" className="field-label" style={{ display: 'block', marginBottom: 6 }}>
+                    Email Address <span className="req-star" style={{ color: '#e53e3e' }}>*</span>
+                  </label>
+                  <input
+                    id="sfm_email"
+                    type="email"
+                    className="form-input"
+                    placeholder="e.g. rajan@company.com"
+                    value={email}
+                    onChange={e => { setEmail(e.target.value); if (errorMsg) setErrorMsg(''); }}
+                    required
+                  />
+                </div>
 
-              <div className="form-field-group" style={{ marginBottom: 18 }}>
-                <label htmlFor="sfm_businessType" className="field-label" style={{ display: 'block', marginBottom: 6 }}>
-                  Business Type <span className="req-star" style={{ color: '#e53e3e' }}>*</span>
-                </label>
-                <select
-                  id="sfm_businessType"
-                  className="form-select"
-                  value={businessType}
-                  onChange={e => { setBusinessType(e.target.value); if (errorMsg) setErrorMsg(''); }}
-                  required
-                >
-                  <option value="">Select entity type…</option>
-                  {BUSINESS_TYPES.map(t => (
-                    <option key={t} value={t}>{t}</option>
-                  ))}
-                </select>
+                <div className="form-field-group" style={{ marginBottom: 16 }}>
+                  <label htmlFor="sfm_businessType" className="field-label" style={{ display: 'block', marginBottom: 6 }}>
+                    Business Type <span className="req-star" style={{ color: '#e53e3e' }}>*</span>
+                  </label>
+                  <select
+                    id="sfm_businessType"
+                    className="form-select"
+                    value={businessType}
+                    onChange={e => { setBusinessType(e.target.value); if (errorMsg) setErrorMsg(''); }}
+                    required
+                  >
+                    <option value="">Select entity type…</option>
+                    {BUSINESS_TYPES.map(t => (
+                      <option key={t} value={t}>{t}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               {serviceFields.length > 0 && (
                 <>
-                  <div className="sfm-section-divider">Service Details</div>
+                  <div className="sfm-section-divider">02 / Service-Specific Assessment</div>
                   {serviceFields.map((field, idx) => renderField(field, idx))}
                 </>
               )}
@@ -951,18 +984,19 @@ export default function ServiceFormModal({ isOpen, onClose, serviceName, onSucce
               <button
                 type="submit"
                 disabled={loading}
-                className="btn btn-lime btn-block"
+                className="btn btn-forest btn-block"
                 style={{ width: '100%', marginTop: 8 }}
               >
-                {loading ? 'Submitting Enquiry…' : 'SUBMIT PROFESSIONAL ENQUIRY'}
+                {loading ? 'Registering Enquiry…' : 'Submit Service Enquiry'}
               </button>
 
               <div className="sfm-privacy">
                 <ShieldCheck size={13} />
-                <span>Confidential review under FINOVARA operating controls.</span>
+                <span>Confidential intake under FINAXIS security controls. Never share DSC PINs, OTPs, or passwords.</span>
               </div>
             </form>
           )}
+          </div>
         </div>
       </div>
     </>

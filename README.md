@@ -1,4 +1,4 @@
-# FINOVARA – Finance & Business Advisory
+# FINAXIS – Finance & Business Advisory
 **Official Web Application (MERN Stack: MongoDB • Express.js • React.js • Node.js)**
 
 > *"Clarity in your numbers. Confidence in your business."*
@@ -96,7 +96,7 @@ Open **http://localhost:3055** in your browser. Any changes to React source file
 
 ## 🏛️ Executive Summary
 
-This repository contains the complete, production-ready official website and service desk platform for **FINOVARA – Finance & Business Advisory**, developed strictly in accordance with the authoritative 5-page client specification layout and requirements document.
+This repository contains the complete, production-ready official website, interactive financial calculators, service request workflows, and administrative platform for **FINAXIS – Finance & Business Advisory**.
 
 The platform provides a modern, high-conversion, and functionally complete experience for founders, proprietors, freelancers, and enterprise managers seeking accounting, tax compliance, entity registrations, and profitability planning across Noida, Delhi NCR, and India.
 
@@ -108,10 +108,11 @@ The application is styled with high-end financial editorial aesthetics adhering 
 
 | Brand Color Token | Hex Code | Visual Application |
 |---|---|---|
-| **Forest Green** | `#123D2B` | Primary brand backdrop, header logos, prominent section surfaces |
-| **Profit Lime** | `#B8E04A` | Primary interactive CTAs, accent indicators, active highlights |
-| **Clean White** | `#F5F8F3` | Neutral card backgrounds, clean section reading contrast |
-| **Deep Green** | `#10271D` | Deep footer surfaces, high-contrast typography, hero gradient |
+| **Midnight Green** | `#091E16` | Institutional dark surfaces, hero backdrops, header & admin sidebar |
+| **Deep Forest** | `#0F3325` | Primary brand actions, focus states, editorial emphasis |
+| **Brushed Gold** | `#C5A253` | High-craft institutional accents, borders, highlighted tiers |
+| **Warm Ivory** | `#F9F7F2` | Primary light reading surfaces, clean editorial contrast |
+| **Charcoal Ink** | `#141A17` | Authoritative body typography and crisp tabular numerals |
 
 Typography is powered by **Plus Jakarta Sans** and **Space Grotesk** for clean, institutional credibility.
 
@@ -122,7 +123,7 @@ Typography is powered by **Plus Jakarta Sans** and **Space Grotesk** for clean, 
 ### 1. Brand Identity and Homepage (Page 1)
 - **Top Category Strip:** `ACCOUNTING • TAXATION • COMPLIANCE • BUSINESS ADVISORY`
 - **Main Headline:** *"Clarity in your numbers. Confidence in your business."*
-- **Hero Body:** *"From everyday bookkeeping to tax compliance, business registrations and financial reporting, FINOVARA helps individuals and businesses stay organised, informed and ready for what comes next."*
+- **Hero Body:** *"From everyday bookkeeping to tax compliance, business registrations and financial reporting, FINAXIS helps individuals and businesses stay organised, informed and ready for what comes next."*
 - **Primary CTAs:** `BOOK A CONSULTATION ■` and `EXPLORE SERVICES ■`
 - **One Coordinated Service Desk Card:**
   - `01 Accounting & Bookkeeping`
@@ -220,7 +221,7 @@ All six client governance controls are prominently presented:
 ### 8. Contact & Functional Enquiry Form (Page 5)
 - **Service Area:** Noida · Delhi NCR · Remote support across India
 - **Business Details Pending Confirmation Tags:**
-  - Official Email: `advisory@finovara.in` `[Add official email before launch]`
+  - Official Email: `advisory@finaxis.in` `[Add official email before launch]`
   - Contact Number: `+91 (Pending)` `[Add contact number before launch]`
   - Business Hours: `Mon – Sat: 9:30 AM – 6:30 PM` `[Add confirmed hours before launch]`
 - **Required Intake Form Fields:**
@@ -249,7 +250,7 @@ All six client governance controls are prominently presented:
 FINVORA/
 ├── client/                     # Frontend (React 19, Vite, Lucide Icons)
 │   ├── public/
-│   │   └── favicon.svg         # Official FINOVARA green & lime brand favicon
+│   │   └── favicon.svg         # Official FINAXIS midnight green & brushed gold brand favicon
 │   ├── src/
 │   │   ├── components/
 │   │   │   ├── Navbar.jsx              # Coordinated top banner & navigation
@@ -312,7 +313,7 @@ npm start       # Serve everything via Express on http://localhost:5000
 
 ## 🔐 Better Auth (Email/Password & Google Authentication)
 
-FINOVARA integrates **Better Auth** with both Email/Password (instant activation without email verification) and Google OAuth:
+FINAXIS integrates **Better Auth** with both Email/Password (instant activation without email verification) and Google OAuth, alongside an isolated `/admin` portal with RBAC, 2FA, private document vaulting, and audit logging:
 
 - **Email & Password**: Enabled out-of-the-box with `requireEmailVerification: false`. Users can register and sign in immediately.
 - **Google OAuth**: Integrated via `socialProviders.google`. To enable live Google Sign-In, add your credentials in `.env`:

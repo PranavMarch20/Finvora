@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowUp } from 'lucide-react';
 
-export default function Footer({ onOpenLegal, onOpenAdmin }) {
+export default function Footer({ onOpenLegal, onOpenAdminPortal, publicSettings }) {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -13,10 +13,10 @@ export default function Footer({ onOpenLegal, onOpenAdmin }) {
         <div className="container footer-strip-content">
           <div className="strip-branding">
             <span className="strip-f-mark">■</span>
-            <span>FINOVARA COORDINATED ADVISORY DESK</span>
+            <span>FINAXIS COORDINATED ADVISORY DESK</span>
           </div>
           <div className="strip-contact-meta">
-            <span>Noida · Delhi NCR · Remote Support Across India</span>
+            <span>{publicSettings?.serviceArea || 'Noida · Delhi NCR · Remote Support Across India'}</span>
             <button
               type="button"
               onClick={scrollToTop}
@@ -36,18 +36,26 @@ export default function Footer({ onOpenLegal, onOpenAdmin }) {
           <div className="footer-col footer-col-brand">
             <div className="footer-logo">
               <div className="footer-logo-icon">
-                <span>F</span>
+                <svg width="26" height="26" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                  <path d="M13 12H35V17H19V22H31V27H19V36H13V12Z" fill="#F9F7F2" />
+                  <rect x="27" y="31" width="9" height="5" rx="1.5" fill="#C5A253" />
+                </svg>
               </div>
               <div>
-                <div className="footer-brand-name">FINOVARA</div>
-                <div className="footer-brand-sub">FINANCE &amp; BUSINESS ADVISORY</div>
+                <div className="footer-brand-name">
+                  {publicSettings?.firmName === 'FINOVARA' ? 'FINAXIS' : (publicSettings?.firmName || 'FINAXIS')}
+                </div>
+                <div className="footer-brand-sub">{publicSettings?.firmSubtitle || 'FINANCE & BUSINESS ADVISORY'}</div>
               </div>
             </div>
 
             <p className="footer-bio">
               From everyday bookkeeping to tax compliance, business registrations and financial reporting,
-              FINOVARA helps individuals and businesses stay organised, informed and ready for what comes next.
+              FINAXIS helps individuals and businesses stay organised, informed and ready for what comes next.
             </p>
+            {publicSettings?.registeredAddress && (
+              <p className="footer-address">{publicSettings.registeredAddress}</p>
+            )}
 
           </div>
 
@@ -129,10 +137,10 @@ export default function Footer({ onOpenLegal, onOpenAdmin }) {
             <div className="admin-quick-link-box mt-3">
               <button
                 type="button"
-                onClick={onOpenAdmin}
+                onClick={onOpenAdminPortal}
                 className="btn-admin-drawer"
               >
-                <span className="pt-3">Desk Enquiries</span>
+                <span className="pt-3">Admin Portal</span>
               </button>
             </div>
           </div>
@@ -147,7 +155,7 @@ export default function Footer({ onOpenLegal, onOpenAdmin }) {
 
         <div className="footer-bottom-bar">
           <div className="copyright-text">
-            © 2026 FINOVARA – Finance &amp; Business Advisory. All rights reserved.
+            © 2026 FINAXIS – Finance &amp; Business Advisory. All rights reserved.
           </div>
 
           <div className="legal-links-row">

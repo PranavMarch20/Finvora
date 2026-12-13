@@ -62,7 +62,7 @@ export default function OperatingControls() {
       num: '06',
       title: 'Measure profitability',
       summary: 'Client-wise time, costs, collections and effective fee per hour.',
-      description: 'We track team time allocation, processing velocity, and operational cost per engagement. This internal discipline guarantees that FINOVARA assigns the necessary senior hours required for high-grade compliance.',
+      description: 'We track team time allocation, processing velocity, and operational cost per engagement. This internal discipline guarantees that FINAXIS assigns the necessary senior hours required for high-grade compliance.',
       keyPill: 'Accountability & Focus',
       icon: LineChart
     }
@@ -74,7 +74,8 @@ export default function OperatingControls() {
 
         <div className="section-head-block">
           <div className="controls-header-badge">
-            <ShieldCheck size={18} className="shield-icon" />
+            <ShieldCheck size={16} className="shield-icon" />
+            <span>SIX NON-NEGOTIABLE GOVERNANCE PROTOCOLS</span>
           </div>
           <h2 className="section-heading">Operational governance built for precision.</h2>
           <p className="section-lead">

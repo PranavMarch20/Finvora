@@ -47,6 +47,7 @@ export default function HowItWorks({ onOpenEnquiry }) {
       <div className="container">
 
         <div className="section-head-block text-center">
+          <span className="section-tag">04 / ENGAGEMENT LIFECYCLE</span>
           <h2 className="section-heading">A disciplined four-stage working method.</h2>
           <p className="section-lead mx-auto">
             From initial intake to monthly delivery, our engagement is transparent, milestone-governed, and structured to remove uncertainty from your business finances.
@@ -91,7 +92,7 @@ export default function HowItWorks({ onOpenEnquiry }) {
           <button
             type="button"
             onClick={() => onOpenEnquiry({ serviceRequired: 'Stage 01: Initial Understand Consultation' })}
-            className="btn btn-forest"
+            className="btn btn-gold"
           >
             <span>Start Stage 01 Consultation</span>
           </button>

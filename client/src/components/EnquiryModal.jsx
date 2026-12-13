@@ -129,7 +129,7 @@ export default function EnquiryModal({
       }
     } catch (err) {
       console.error('Modal submit error:', err);
-      setErrorMsg('Network error while connecting to FINOVARA Advisory desk.');
+      setErrorMsg('Network error while connecting to FINAXIS Advisory desk.');
     } finally {
       setLoading(false);
     }
@@ -182,7 +182,7 @@ export default function EnquiryModal({
                 <strong>{submittedData.referenceId}</strong>
               </div>
               <p className="modal-success-text">
-                Your consultation request is logged in FINOVARA's Coordinated Service Desk.
+                Your consultation request is logged in FINAXIS's Coordinated Service Desk.
                 Our senior advisory team will review your business type and requirements under
                 <strong> Stage 01: Understand</strong>.
               </p>
@@ -197,7 +197,7 @@ export default function EnquiryModal({
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="finovara-enquiry-form">
+            <form onSubmit={handleSubmit} className="finaxis-enquiry-form">
 
               <div className="form-row-2">
                 <div className="form-field-group">
@@ -322,7 +322,7 @@ export default function EnquiryModal({
 
               <div className="form-privacy-note text-center">
                 <ShieldCheck size={13} />
-                <span>Confidential review under FINOVARA operating controls.</span>
+                <span>Confidential review under FINAXIS operating controls.</span>
               </div>
             </form>
           )}

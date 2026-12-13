@@ -11,14 +11,16 @@ import {
 } from 'lucide-react';
 
 const contactDetails = {
-  email: import.meta.env.VITE_FINOVARA_EMAIL || '',
-  phone: import.meta.env.VITE_FINOVARA_PHONE || '',
-  hours: import.meta.env.VITE_FINOVARA_HOURS || ''
+  email: import.meta.env.VITE_FINAXIS_EMAIL || import.meta.env.VITE_FINOVARA_EMAIL || '',
+  phone: import.meta.env.VITE_FINAXIS_PHONE || import.meta.env.VITE_FINOVARA_PHONE || '',
+  hours: import.meta.env.VITE_FINAXIS_HOURS || import.meta.env.VITE_FINOVARA_HOURS || ''
 };
 
 export default function EnquirySection({
   initialValues = {},
-  onSuccessEnquiry
+  onSuccessEnquiry,
+  publicSettings = null,
+  catalogCategories = null
 }) {
   const [formData, setFormData] = useState({
     fullName: '',
@@ -88,25 +90,35 @@ export default function EnquirySection({
     'Coordinated Service Desk Advisory (Full Scope)'
   ];
 
+  const dynamicServices = Array.isArray(catalogCategories)
+    ? catalogCategories.flatMap((c) => (c.services || []).map((s) => s.name))
+    : [];
+  const mergedServicesList = Array.from(new Set([...servicesList, ...dynamicServices]));
+
+  const resolvedEmail = publicSettings?.contactEmail || contactDetails.email;
+  const resolvedPhone = publicSettings?.contactPhone || contactDetails.phone;
+  const resolvedHours = publicSettings?.businessHours || contactDetails.hours;
+  const resolvedArea = publicSettings?.serviceArea || 'Noida · Delhi NCR · Remote support across India';
+
   const contactPoints = [
     {
       label: 'SERVICE AREA',
-      value: 'Noida · Delhi NCR · Remote support across India',
+      value: resolvedArea,
       icon: MapPin
     },
-    contactDetails.email && {
+    resolvedEmail && {
       label: 'BUSINESS EMAIL',
-      value: contactDetails.email,
+      value: resolvedEmail,
       icon: Mail
     },
-    contactDetails.phone && {
+    resolvedPhone && {
       label: 'PHONE / WHATSAPP',
-      value: contactDetails.phone,
+      value: resolvedPhone,
       icon: Phone
     },
-    contactDetails.hours && {
+    resolvedHours && {
       label: 'BUSINESS HOURS',
-      value: contactDetails.hours,
+      value: resolvedHours,
       icon: Clock
     }
   ].filter(Boolean);
@@ -188,7 +200,8 @@ export default function EnquirySection({
       <div className="container">
 
         <div className="enquiry-top-header">
-          <h2 className="section-heading">Let's make business simpler.</h2>
+          <span className="section-tag">05 / CONSULTATION &amp; ENQUIRY DESK</span>
+          <h2 className="section-heading">Let&apos;s make business simpler.</h2>
           <p className="section-lead">
             Connect directly with our Coordinated Service Desk. Tell us about your business structure,
             service priorities, and deadlines to receive a structured scope proposal.
@@ -264,7 +277,7 @@ export default function EnquirySection({
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="finovara-enquiry-form">
+            <form onSubmit={handleSubmit} className="finaxis-enquiry-form">
 
               <div className="form-row-2">
                 <div className="form-field-group">
@@ -348,7 +361,7 @@ export default function EnquirySection({
                   className="form-select"
                 >
                   <option value="">Select service priority...</option>
-                  {servicesList.map((srv) => (
+                  {mergedServicesList.map((srv) => (
                     <option key={srv} value={srv}>{srv}</option>
                   ))}
                 </select>

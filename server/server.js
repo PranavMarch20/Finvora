@@ -7,7 +7,22 @@ import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { toNodeHandler } from 'better-auth/node';
 import { auth, authDbDriver, isGoogleConfigured } from './auth.js';
-import Enquiry from './models/Enquiry.js';
+import adminAuthRoutes from './routes/adminAuthRoutes.js';
+import adminOperationsRoutes from './routes/adminOperationsRoutes.js';
+import {
+  createNotification,
+  requireAdminAuth,
+  requirePermission
+} from './middleware/adminAuth.js';
+import { isSmtpConfigured, sendMailSafely } from './services/mailer.js';
+import { findForbiddenSecretKey } from './services/security.js';
+import {
+  DEFAULT_PACKAGES,
+  DEFAULT_SERVICE_CATEGORIES,
+  linkOrCreateCustomer,
+  seedInitialSystemData
+} from './services/seed.js';
+import { createId, ensureStorageDirs, stores } from './services/storage.js';
 
 dotenv.config();
 
@@ -25,42 +40,48 @@ const allowedOrigins = [
   'http://127.0.0.1:5000'
 ];
 
-app.use(cors({
-  origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin) || process.env.NODE_ENV !== 'production') {
-      return callback(null, true);
-    }
-    return callback(null, false);
-  },
-  credentials: true
-}));
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin) || process.env.NODE_ENV !== 'production') {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
+    credentials: true
+  })
+);
 
-app.all('/api/auth/*', toNodeHandler(auth));
+const authHandler = toNodeHandler(auth);
+app.all('/api/auth/*', (req, res, next) => {
+  if (!req.headers['x-forwarded-for']) {
+    req.headers['x-forwarded-for'] = req.ip || req.socket?.remoteAddress || '127.0.0.1';
+  }
+  return authHandler(req, res, next);
+});
 
-app.use(express.json());
+app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-const dataDir = path.join(__dirname, 'data');
-if (!fs.existsSync(dataDir)) {
-  fs.mkdirSync(dataDir, { recursive: true });
-}
-const enquiriesFilePath = path.join(dataDir, 'enquiries.json');
-if (!fs.existsSync(enquiriesFilePath)) {
-  fs.writeFileSync(enquiriesFilePath, JSON.stringify([], null, 2));
-}
+ensureStorageDirs();
 
 let isMongoConnected = false;
 
-mongoose.connect(MONGODB_URI, {
-  serverSelectionTimeoutMS: 2500
-}).then(() => {
-  isMongoConnected = true;
-  console.log('✅ Connected to MongoDB successfully for Enquiries:', MONGODB_URI);
-}).catch((err) => {
-  isMongoConnected = false;
-  console.warn(`⚠️  MongoDB connection unavailable for Enquiries (${err.message}).`);
-  console.log('🔄 Automatic fallback active: Saving enquiries persistently to server/data/enquiries.json');
-});
+mongoose
+  .connect(MONGODB_URI, {
+    serverSelectionTimeoutMS: 2500
+  })
+  .then(async () => {
+    isMongoConnected = true;
+    console.log('✅ Connected to MongoDB successfully for Enquiries:', MONGODB_URI);
+    await seedInitialSystemData();
+  })
+  .catch(async (err) => {
+    isMongoConnected = false;
+    console.warn(`⚠️  MongoDB connection unavailable for Enquiries (${err.message}).`);
+    console.log('🔄 Automatic fallback active: Saving enquiries persistently to server/data/enquiries.json');
+    await seedInitialSystemData();
+  });
 
 function generateReferenceId() {
   const timestamp = Date.now().toString(36).toUpperCase();
@@ -68,165 +89,130 @@ function generateReferenceId() {
   return `FNV-${timestamp}-${random}`;
 }
 
-function readFallbackEnquiries() {
-  try {
-    const raw = fs.readFileSync(enquiriesFilePath, 'utf8');
-    return JSON.parse(raw);
-  } catch (err) {
-    return [];
-  }
-}
-
-function saveFallbackEnquiry(enquiry) {
-  const list = readFallbackEnquiries();
-  list.unshift(enquiry);
-  fs.writeFileSync(enquiriesFilePath, JSON.stringify(list, null, 2));
-  return enquiry;
-}
+app.use('/api/admin', adminAuthRoutes);
+app.use('/api/admin', adminOperationsRoutes);
 
 app.get('/api/auth-status', (req, res) => {
   res.json({
-    engine: 'better-auth',
     emailPassword: true,
-    emailVerificationRequired: false,
-    googleAuth: isGoogleConfigured,
-    authDatabase: authDbDriver
+    emailOtp: isSmtpConfigured(),
+    emailVerificationRequired: isSmtpConfigured(),
+    googleAuth: isGoogleConfigured
   });
 });
 
 app.get('/api/health', async (req, res) => {
-  let count = 0;
-  if (isMongoConnected) {
-    try {
-      count = await Enquiry.countDocuments();
-    } catch (e) {
-      count = readFallbackEnquiries().length;
-    }
-  } else {
-    count = readFallbackEnquiries().length;
-  }
-
   res.json({
     status: 'online',
-    firm: 'FINOVARA – Finance & Business Advisory',
+    firm: 'FINAXIS – Finance & Business Advisory',
     tagline: 'Clarity in your numbers. Confidence in your business.',
     database: isMongoConnected ? 'MongoDB (Connected)' : 'Fallback Persistent Store (Active)',
     authDatabase: authDbDriver,
+    emailOtpEnabled: isSmtpConfigured(),
     googleAuthEnabled: isGoogleConfigured,
-    enquiriesRecorded: count,
     timestamp: new Date().toISOString()
   });
 });
 
-app.get('/api/services', (req, res) => {
-  res.json({
-    title: '01 / SERVICES — Complete support across your business journey.',
-    description: 'Services are grouped by customer need so visitors can quickly find the right support.',
-    categories: [
-      {
-        id: 'accounting',
-        title: 'Accounting',
-        tagline: 'Books, records and reconciliations for better financial control.',
-        services: [
-          'Accounting & bookkeeping',
-          'Bank, ledger & payment gateway reconciliation',
-          'Monthly closing & financial statements',
-          'Individual, freelancer & proprietor accounts'
-        ]
-      },
-      {
-        id: 'tax-gst',
-        title: 'Tax & GST',
-        tagline: 'Tax preparation, return support and ongoing compliance.',
-        services: [
-          'GST registration & return support',
-          'Input tax credit reconciliation',
-          'TDS support & tax compliance tracking',
-          'Income-tax return preparation'
-        ]
-      },
-      {
-        id: 'compliance-setup',
-        title: 'Compliance & Business Setup',
-        tagline: 'Entity filings, payroll, registrations and professional coordination.',
-        services: [
-          'Company, LLP & MCA/ROC compliance',
-          'Payroll, payslips, full & final and PF/ESI support',
-          'Udyam, IEC, FSSAI & business licences',
-          'Trademark search & application support',
-          'Financial documents, certificates & audit coordination',
-          'Audit schedules & notice coordination'
-        ]
-      },
-      {
-        id: 'profitability-planning',
-        title: 'Profitability & Financial Planning',
-        tagline: 'Turn business data into decisions, budgets and action plans.',
-        services: [
-          'Monthly MIS & management reports',
-          'Budget preparation & variance analysis',
-          'Cash-flow forecasts & expense monitoring',
-          'Profitability, KPI & trend dashboards',
-          'CMA data, projections & bank-loan financial packs'
-        ]
+app.get('/api/settings/public', async (req, res) => {
+  try {
+    const s = await stores.settings.findOne({ settingsKey: 'primary' });
+    res.json({
+      success: true,
+      settings: {
+        firmName: s?.firmName === 'FINOVARA' ? 'FINAXIS' : (s?.firmName || 'FINAXIS'),
+        firmSubtitle: s?.firmSubtitle || 'FINANCE & BUSINESS ADVISORY',
+        tagline: s?.tagline || 'Clarity in your numbers. Confidence in your business.',
+        serviceArea: s?.serviceArea || 'Noida · Delhi NCR · Remote support across India',
+        contactEmail: s?.contactEmail || process.env.VITE_FINAXIS_EMAIL || process.env.VITE_FINOVARA_EMAIL || '',
+        contactPhone: s?.contactPhone || process.env.VITE_FINAXIS_PHONE || process.env.VITE_FINOVARA_PHONE || '',
+        businessHours: s?.businessHours || process.env.VITE_FINAXIS_HOURS || process.env.VITE_FINOVARA_HOURS || '',
+        registeredAddress: s?.registeredAddress || '',
+        enquiryEnabled: s ? Boolean(s.enquiryEnabled) : true,
+        branding: s?.branding || { primaryColor: '#0F3325', accentColor: '#C5A253' }
       }
-    ]
-  });
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: 'Unable to load public settings.' });
+  }
 });
 
-app.get('/api/packages', (req, res) => {
-  res.json({
-    title: '02 / PACKAGES & DELIVERY — Plans that fit your needs.',
-    disclaimer: 'Indicative starting prices; final fees depend on transaction volume, entity type, registrations, payroll headcount, complexity and agreed deliverables.',
-    packages: [
-      {
-        id: 'essential',
-        name: 'Essential',
-        startingPrice: '₹2,999',
-        billingPeriod: 'per month onwards',
-        recommended: false,
-        features: [
-          'Basic bookkeeping',
-          'Bank reconciliation',
-          'Income & expense summary',
-          'Compliance reminders'
-        ]
-      },
-      {
-        id: 'business',
-        name: 'Business',
-        startingPrice: '₹7,999',
-        billingPeriod: 'per month onwards',
-        recommended: true,
-        features: [
-          'Bookkeeping & ledger review',
-          'GST/TDS support',
-          'Monthly P&L and balance sheet',
-          'Receivables/payables tracking',
-          'Compliance calendar'
-        ]
-      },
-      {
-        id: 'mis-budgeting',
-        name: 'MIS & Budgeting',
-        startingPrice: '₹14,999',
-        billingPeriod: 'per month onwards',
-        recommended: false,
-        features: [
-          'Monthly MIS reports',
-          'Budget preparation',
-          'Budget vs actual analysis',
-          'Cash-flow forecast',
-          'Profitability & KPI dashboards',
-          'Management review pack'
-        ]
-      }
-    ]
-  });
+app.get('/api/services', async (req, res) => {
+  try {
+    const catalog = await stores.catalogs.findOne({ catalogKey: 'primary' });
+    const rawCategories = catalog?.categories?.length ? catalog.categories : DEFAULT_SERVICE_CATEGORIES;
+    const categories = rawCategories
+      .filter((c) => c.isActive !== false)
+      .map((c) => ({
+        id: c.categoryId,
+        categoryId: c.categoryId,
+        number: c.number,
+        title: c.title,
+        tagline: c.tagline,
+        services: (c.services || [])
+          .filter((s) => s.isActive !== false)
+          .map((s) => ({
+            serviceId: s.serviceId,
+            name: s.name,
+            description: s.description,
+            startingPrice: s.startingPrice,
+            formFields: Array.isArray(s.formFields) ? s.formFields : []
+          }))
+      }))
+      .filter((c) => c.services.length > 0);
+
+    res.json({
+      title: '01 / SERVICES — Complete support across your business journey.',
+      description: 'Services are grouped by customer need so visitors can quickly find the right support.',
+      categories
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: 'Unable to load service catalog.' });
+  }
+});
+
+app.get('/api/packages', async (req, res) => {
+  try {
+    const catalog = await stores.catalogs.findOne({ catalogKey: 'primary' });
+    const rawPackages = catalog?.packages?.length ? catalog.packages : DEFAULT_PACKAGES;
+    const packages = rawPackages
+      .filter((p) => p.isActive !== false)
+      .map((p) => ({
+        id: p.packageId,
+        packageId: p.packageId,
+        name: p.name,
+        price: p.price,
+        startingPrice: p.price,
+        period: p.period,
+        billingPeriod: p.period,
+        badge: p.badge,
+        recommended: Boolean(p.recommended),
+        tagline: p.tagline,
+        features: p.features || [],
+        suitableFor: p.suitableFor || ''
+      }));
+
+    res.json({
+      title: '02 / PACKAGES & DELIVERY — Plans that fit your needs.',
+      disclaimer:
+        'Indicative starting prices; final fees depend on transaction volume, entity type, registrations, payroll headcount, complexity and agreed deliverables.',
+      packages
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: 'Unable to load packages.' });
+  }
 });
 
 app.post('/api/enquiries', async (req, res) => {
   try {
+    const settings = await stores.settings.findOne({ settingsKey: 'primary' });
+    if (settings && settings.enquiryEnabled === false) {
+      return res.status(503).json({
+        success: false,
+        error: 'Enquiry submissions are temporarily paused. Please reach out directly via our official contact details.'
+      });
+    }
+
     const {
       fullName,
       phone,
@@ -237,12 +223,13 @@ app.post('/api/enquiries', async (req, res) => {
       selectedPackage,
       formType,
       serviceFormData
-    } = req.body;
+    } = req.body || {};
 
     if (!fullName || !phone || !email || !businessType || !serviceRequired || !requirementDetails) {
       return res.status(400).json({
         success: false,
-        error: 'Please fill in all required enquiry fields (Full name, phone, email, business type, service required, requirement / deadline).'
+        error:
+          'Please fill in all required enquiry fields (Full name, phone, email, business type, service required, requirement / deadline).'
       });
     }
 
@@ -254,10 +241,18 @@ app.post('/api/enquiries', async (req, res) => {
       });
     }
 
-    if (requirementDetails.trim().length < 5) {
+    if (String(requirementDetails).trim().length < 5) {
       return res.status(400).json({
         success: false,
         error: 'Please provide a brief description of your requirement or deadline.'
+      });
+    }
+
+    const forbiddenKey = findForbiddenSecretKey(serviceFormData) || findForbiddenSecretKey(req.body);
+    if (forbiddenKey) {
+      return res.status(400).json({
+        success: false,
+        error: 'Security policy forbids collecting DSC token PINs, private keys, OTPs, or passwords.'
       });
     }
 
@@ -270,43 +265,87 @@ app.post('/api/enquiries', async (req, res) => {
         authenticatedUser = session.user;
       }
     } catch {
-
+      // Unauthenticated visitor
     }
 
+    const customer = await linkOrCreateCustomer({
+      fullName,
+      email,
+      phone,
+      businessType
+    });
+
+    const nowIso = new Date().toISOString();
     const enquiryData = {
       referenceId,
-      fullName: fullName.trim(),
-      phone: phone.trim(),
-      email: email.trim().toLowerCase(),
-      businessType: businessType.trim(),
-      serviceRequired: serviceRequired.trim(),
-      requirementDetails: requirementDetails.trim(),
+      customerId: customer.customerId,
+      fullName: String(fullName).trim(),
+      phone: String(phone).trim(),
+      email: String(email).trim().toLowerCase(),
+      businessType: String(businessType).trim(),
+      serviceRequired: String(serviceRequired).trim(),
+      requirementDetails: String(requirementDetails).trim(),
       selectedPackage: selectedPackage || 'General Advisory',
       formType: formType || 'general',
       serviceFormData: serviceFormData || null,
       userId: authenticatedUser?.id || null,
       isClientAccount: Boolean(authenticatedUser),
-      status: 'New',
-      createdAt: new Date().toISOString()
+      status: 'New Request',
+      priority: 'Medium',
+      assignedToId: null,
+      assignedToName: 'Unassigned',
+      isUnread: true,
+      internalNotes: [],
+      timeline: [
+        {
+          id: createId('TL'),
+          action: 'Request Submitted',
+          details: `Submitted via ${formType === 'service-specific' ? 'Service Form' : 'Consultation Form'} for ${String(serviceRequired).trim()}`,
+          actorId: authenticatedUser?.id || 'visitor',
+          actorName: String(fullName).trim(),
+          timestamp: nowIso
+        }
+      ],
+      createdAt: nowIso,
+      updatedAt: nowIso
     };
 
-    let savedItem;
-    if (isMongoConnected) {
-      try {
-        const doc = new Enquiry(enquiryData);
-        savedItem = await doc.save();
-      } catch (dbErr) {
-        console.warn('MongoDB save error, falling back to local storage:', dbErr.message);
-        savedItem = saveFallbackEnquiry(enquiryData);
-      }
-    } else {
-      savedItem = saveFallbackEnquiry(enquiryData);
+    const savedItem = await stores.enquiries.create(enquiryData);
+
+    await createNotification({
+      type: formType === 'service-specific' ? 'new_request' : 'new_enquiry',
+      title: `New Request: ${savedItem.serviceRequired}`,
+      message: `${savedItem.fullName} (${savedItem.businessType}) submitted ${referenceId}.`,
+      severity: 'info',
+      linkSection: 'requests',
+      linkTargetId: referenceId
+    });
+
+    const nextStepText =
+      settings?.autoAcknowledgeMessage ||
+      'Stage 01: Understand — Our advisory desk will reach out within 1 business day to confirm entity details, scope and timeline.';
+
+    if (settings?.notifications?.customerAutoAckEmail !== false) {
+      sendMailSafely({
+        to: savedItem.email,
+        subject: `FINAXIS Request Registered [${referenceId}]`,
+        text: `Dear ${savedItem.fullName},\n\nThank you for reaching out to FINAXIS.\n\nReference ID: ${referenceId}\nService: ${savedItem.serviceRequired}\nStatus: New Request\n\nNext Step:\n${nextStepText}\n\nNote: For your security, please never share DSC PINs, OTPs, or portal passwords.\n\nWarm regards,\nFINAXIS Coordinated Service Desk`
+      }).catch(() => {});
+    }
+
+    if (settings?.notifications?.emailOnNewRequest && settings?.notifications?.alertEmailRecipient) {
+      sendMailSafely({
+        to: settings.notifications.alertEmailRecipient,
+        subject: `[FINAXIS Admin Alert] New Request ${referenceId} — ${savedItem.serviceRequired}`,
+        text: `A new request (${referenceId}) was submitted by ${savedItem.fullName} (${savedItem.businessType}) for ${savedItem.serviceRequired}. Sign in to the Admin Portal to review.`
+      }).catch(() => {});
     }
 
     return res.status(201).json({
       success: true,
-      message: 'Thank you for consulting FINOVARA. Your enquiry has been registered under our Coordinated Service Desk.',
-      referenceId: referenceId,
+      message:
+        'Thank you for consulting FINAXIS. Your enquiry has been registered under our Coordinated Service Desk.',
+      referenceId,
       data: {
         referenceId: savedItem.referenceId,
         fullName: savedItem.fullName,
@@ -315,29 +354,62 @@ app.post('/api/enquiries', async (req, res) => {
         serviceRequired: savedItem.serviceRequired,
         createdAt: savedItem.createdAt
       },
-      nextStep: 'Stage 01: Understand — Our advisory desk will reach out within 1 business day to confirm entity details, scope and timeline.'
+      nextStep: nextStepText
     });
   } catch (err) {
     console.error('Server error handling enquiry:', err);
     res.status(500).json({
       success: false,
-      error: 'An internal error occurred while processing your enquiry. Please try again or reach our desk directly.'
+      error:
+        'An internal error occurred while processing your enquiry. Please try again or reach our desk directly.'
     });
   }
 });
 
-app.get('/api/enquiries', async (req, res) => {
+// Protected customer endpoint: returns only the signed-in customer's own requests (no internal notes)
+app.get('/api/client/requests', async (req, res) => {
   try {
-    let enquiries = [];
-    if (isMongoConnected) {
-      try {
-        enquiries = await Enquiry.find().sort({ createdAt: -1 }).limit(100);
-      } catch (dbErr) {
-        enquiries = readFallbackEnquiries();
-      }
-    } else {
-      enquiries = readFallbackEnquiries();
+    const session = await auth.api.getSession({ headers: req.headers });
+    if (!session?.user) {
+      return res.status(401).json({
+        success: false,
+        error: 'Authentication required. Please sign in to view your service requests.'
+      });
     }
+
+    const userEmail = String(session.user.email || '').trim().toLowerCase();
+    const userId = session.user.id;
+    const allRequests = await stores.enquiries.findAll({});
+    const ownRequests = allRequests
+      .filter((item) => item.userId === userId || (userEmail && String(item.email || '').toLowerCase() === userEmail))
+      .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+      .map((item) => ({
+        referenceId: item.referenceId,
+        serviceRequired: item.serviceRequired,
+        businessType: item.businessType,
+        selectedPackage: item.selectedPackage,
+        status: item.status || 'New Request',
+        priority: item.priority || 'Medium',
+        requirementDetails: item.requirementDetails,
+        createdAt: item.createdAt,
+        updatedAt: item.updatedAt
+      }));
+
+    return res.json({
+      success: true,
+      count: ownRequests.length,
+      requests: ownRequests
+    });
+  } catch (err) {
+    console.error('Client requests fetch error:', err.message);
+    return res.status(500).json({ success: false, error: 'Unable to load your service requests.' });
+  }
+});
+
+// Secured: Customer enquiries are NEVER exposed publicly
+app.get('/api/enquiries', requireAdminAuth, requirePermission('requests:read'), async (req, res) => {
+  try {
+    const enquiries = await stores.enquiries.findAll({});
     res.json({
       success: true,
       count: enquiries.length,
@@ -360,7 +432,8 @@ if (fs.existsSync(clientDistPath)) {
 }
 
 app.listen(PORT, () => {
-  console.log(`🚀 FINOVARA Advisory API Server running on port ${PORT}`);
+  console.log(`🚀 FINAXIS Advisory API Server running on port ${PORT}`);
   console.log(`🌐 Base URL: http://localhost:${PORT}`);
   console.log(`🔒 Better Auth endpoints active under http://localhost:${PORT}/api/auth`);
+  console.log(`🛡️  Admin Portal API protected under http://localhost:${PORT}/api/admin`);
 });

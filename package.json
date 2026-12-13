@@ -1,7 +1,7 @@
 {
   "name": "finovara-platform",
   "version": "1.0.0",
-  "description": "FINOVARA – Finance & Business Advisory Official Web Application (MERN Stack)",
+  "description": "FINAXIS – Finance & Business Advisory Official Web Application (MERN Stack)",
   "main": "server/server.js",
   "scripts": {
     "start": "node server/server.js",
@@ -11,7 +11,7 @@
     "build": "npm --prefix client run build"
   },
   "keywords": [
-    "finovara",
+    "finaxis",
     "accounting",
     "tax",
     "gst",
@@ -19,7 +19,7 @@
     "advisory",
     "mern"
   ],
-  "author": "FINOVARA",
+  "author": "FINAXIS",
   "license": "ISC",
   "devDependencies": {
     "concurrently": "^9.1.2"

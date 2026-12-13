@@ -6,10 +6,10 @@ import {
   Calculator
 } from 'lucide-react';
 
-export default function Packages({ onSelectPackage }) {
+export default function Packages({ onSelectPackage, packagesData = null }) {
   const [showEstimator, setShowEstimator] = useState(false);
 
-  const packages = [
+  const defaultPackages = [
     {
       id: 'essential',
       name: 'ESSENTIAL',
@@ -63,12 +63,15 @@ export default function Packages({ onSelectPackage }) {
     }
   ];
 
+  const packages = Array.isArray(packagesData) && packagesData.length > 0 ? packagesData : defaultPackages;
+
   return (
     <section id="packages" className="section packages-section">
       <div className="container">
 
         <div className="section-head-block text-center">
-          <h2 className="section-heading">Plans that fit your needs.</h2>
+          <span className="section-tag">02 / TRANSPARENT ADVISORY RETAINERS</span>
+          <h2 className="section-heading">Plans that fit your stage of growth.</h2>
           <p className="section-lead mx-auto">
             Indicative starting prices; final fees depend on transaction volume, entity type,
             registrations, payroll headcount, complexity and agreed deliverables.
@@ -127,7 +130,7 @@ export default function Packages({ onSelectPackage }) {
                 <button
                   type="button"
                   onClick={() => onSelectPackage(pkg.name, pkg.price)}
-                  className={`btn btn-block ${pkg.recommended ? 'btn-forest' : 'btn-outline-dark'}`}
+                  className={`btn btn-block ${pkg.recommended ? 'btn-gold' : 'btn-outline-dark'}`}
                 >
                   <span>Get Started with {pkg.name}</span>
                 </button>
@@ -144,7 +147,7 @@ export default function Packages({ onSelectPackage }) {
               <div>
                 <h4 className="estimator-title">How do we determine final fees?</h4>
                 <p className="estimator-subtitle">
-                  FINOVARA operates with transparent, scope-based pricing. Explore the factors that shape your engagement.
+                  FINAXIS operates with transparent, scope-based pricing. Explore the factors that shape your engagement.
                 </p>
               </div>
             </div>
